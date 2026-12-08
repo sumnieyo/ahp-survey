@@ -9,7 +9,7 @@ window.SURVEY_CONFIG = {
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwmGmts0CQWfSegGoZwhb2jWbVx_rBgoPOydxqGk17Zh4NElLc3jtOPI3V15N5s_OB-/exec",
 
   // 설문 버전: 계층이나 문항을 바꾸면 올려 주세요. 시트에 함께 기록됩니다.
-  VERSION: "2026-12-08-v5",
+  VERSION: "2026-12-08-v6",
 
   // CR 기준(이 값을 넘으면 다음 단계로 넘어갈 수 없음)
   CR_LIMIT: 0.1,

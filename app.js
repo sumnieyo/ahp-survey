@@ -24,7 +24,7 @@
   }
   function fresh() {
     return { rid: rid(), startedAt: Date.now(), step: "intro", consent: null, scr: {}, prof: {}, p6other: "",
-             A: {}, B: {}, e1: "", sent: null };
+             A: {}, B: {}, log: {}, e1: "", sent: null };
   }
   if (new URLSearchParams(location.search).get("reset") === "1") {
     localStorage.removeItem(KEY);
@@ -39,10 +39,25 @@
     C.criteria.map(function (c, i) {
       return { id: "B" + (i + 2), parent: c, title: c.id + " " + c.name + "의 하위기준 간 비교", items: c.subs };
     }));
+  if (!S.log) S.log = {};
   BLOCKS.forEach(function (b) {
     b.n = b.items.length; b.pairs = A.pairsOf(b.n);
     if (!S.B[b.id] || S.B[b.id].length !== b.pairs.length) S.B[b.id] = b.pairs.map(function () { return null; });
+    // CR 수정 이력: cr0 = 묶음을 처음 다 채웠을 때의 CR, warn = CR 경고가 뜬 횟수,
+    // edits = 처음 다 채운 뒤 응답을 바꾼 횟수, bad = 지금 경고 상태인지
+    if (!S.log[b.id]) S.log[b.id] = { cr0: null, warn: 0, edits: 0, bad: false };
   });
+
+  // 응답자가 쌍대비교 값을 바꿀 때만 부른다(화면을 다시 그릴 때는 세지 않음)
+  function logChange(b) {
+    var L = S.log[b.id], r = blockState(b);
+    if (L.cr0 !== null) L.edits++;
+    if (!r.complete) return;
+    if (L.cr0 === null) L.cr0 = b.n >= 3 ? r.CR : 0;
+    var bad = b.n >= 3 && r.CR > C.CR_LIMIT;
+    if (bad && !L.bad) L.warn++;   // 기준 이하 → 초과로 바뀔 때마다 경고 1회
+    L.bad = bad;
+  }
   var SUBS = []; C.criteria.forEach(function (c) { c.subs.forEach(function (s) { SUBS.push(s); }); });
   var NPAIRS = BLOCKS.reduce(function (s, b) { return s + b.pairs.length; }, 0);
 
@@ -280,7 +295,7 @@
     } else if (f === "B") {
       var b = BLOCKS.filter(function (x) { return x.id === t.getAttribute("data-b"); })[0];
       S.B[b.id][Number(t.getAttribute("data-k"))] = Number(t.value);
-      save(); updateBlock(b); return;
+      logChange(b); save(); updateBlock(b); return;
     }
     syncOn(t); save();
   });
@@ -363,6 +378,12 @@
       });
     });
     BLOCKS.forEach(function (b) { add("CR_" + b.id, b.n >= 3 ? round(res[b.id].CR, 4) : 0, b.title + "의 일관성 비율(CR)"); });
+    BLOCKS.forEach(function (b) {
+      var L = S.log[b.id];
+      add("CR0_" + b.id, L.cr0 === null ? "" : round(L.cr0, 4), b.title + ": 모든 비교를 처음 다 채웠을 때의 CR(수정 전)");
+      add("WARN_" + b.id, L.warn, b.title + ": CR 기준 초과 경고가 뜬 횟수(0 = 한 번도 안 뜸)");
+      add("EDIT_" + b.id, L.edits, b.title + ": 처음 다 채운 뒤 비교 값을 바꾼 횟수");
+    });
     C.criteria.forEach(function (c, i) { add("W_" + key(c.id), round(res.B1.w[i], 6), "평가기준 가중치 " + c.id + " " + c.name); });
     C.criteria.forEach(function (c, ci) {
       var r = res["B" + (ci + 2)];
