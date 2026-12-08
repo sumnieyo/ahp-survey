@@ -37,6 +37,9 @@ p { margin: 0 0 10px; }
 .intro p { line-height: 1.75; margin: 0 0 12px; }
 .callout { background: var(--navy-soft); border: 1px solid #c9d6e4; border-radius: 8px; padding: 14px 16px; line-height: 1.75; margin: 16px 0 12px; }
 .callout b, .intro b { color: var(--navy); }
+.callout.terms { font-size: 14px; line-height: 1.6; margin-top: 0; }
+.callout.terms div + div { margin-top: 6px; }
+hr.sep { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 .info-list { margin: 0; padding: 0; list-style: none; font-size: 15px; }
 .info-list li { padding: 6px 0; border-top: 1px solid var(--line); }
 .info-list li:first-child { border-top: 0; }

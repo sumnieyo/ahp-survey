@@ -46,8 +46,11 @@
   var SUBS = []; C.criteria.forEach(function (c) { c.subs.forEach(function (s) { SUBS.push(s); }); });
   var NPAIRS = BLOCKS.reduce(function (s, b) { return s + b.pairs.length; }, 0);
 
-  var STEPS = ["intro", "screen", "profile", "terms", "partA", "partB"]
+  var STEPS = ["intro", "screen", "partA"]
     .concat(BLOCKS.map(function (b) { return b.id; })).concat(["closing"]);
+  // 예전 버전에서 저장된 단계 이름을 새 단계로 옮김
+  var OLD = { profile: "screen", terms: "partA", partB: "B1" };
+  if (OLD[S.step]) S.step = OLD[S.step];
 
   /* ---------- 공통 ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -121,16 +124,12 @@
   };
 
   VIEWS.screen = function () {
-    return '<div class="card"><h2>Ⅰ. 응답 자격 확인</h2>' + C.screening.map(function (q) {
+    return '<div class="card"><h2>Ⅰ. 응답 자격 확인과 응답자 정보</h2>' + C.screening.map(function (q) {
       var v = S.scr[q.id];
       return '<div class="q"><div class="qt">' + esc(q.id) + ". " + esc(q.text) + "</div>" + (q.hint ? '<div class="qh">' + esc(q.hint) + "</div>" : "") +
         '<div class="opts">' + radio(q.id, 'data-f="scr" data-id="' + q.id + '"', 1, "예", v === 1) +
         radio(q.id, 'data-f="scr" data-id="' + q.id + '"', 2, "아니오", v === 2) + "</div></div>";
-    }).join("") + nav(true) + "</div>";
-  };
-
-  VIEWS.profile = function () {
-    return '<div class="card"><h2>Ⅱ. 응답자 정보</h2>' + C.profile.map(function (q) {
+    }).join("") + '<hr class="sep">' + C.profile.map(function (q) {
       var v = S.prof[q.id];
       var body = q.options.map(function (o, i) {
         if (q.type === "single") return radio(q.id, 'data-f="prof" data-id="' + q.id + '"', i + 1, o, v === i + 1);
@@ -140,17 +139,6 @@
       var other = (q.otherIndex !== undefined) ? '<div style="margin-top:8px"><input type="text" data-f="p6other" placeholder="기타를 고르신 경우 적어 주십시오" value="' + esc(S.p6other) + '"></div>' : "";
       return '<div class="q" id="q_' + q.id + '"><div class="qt">' + esc(q.id) + ". " + esc(q.text) + '</div><div class="opts">' + body + "</div>" + other + "</div>";
     }).join("") + nav(true) + "</div>";
-  };
-
-  VIEWS.terms = function () {
-    var rows = C.criteria.map(function (c) {
-      return '<tr><th><span class="crit-name">' + esc(c.id) + " " + esc(c.name) + "</span></th><td>" + esc(c.desc) + "</td></tr>" +
-        c.subs.map(function (s) { return '<tr class="sub"><td><b>' + esc(s.id) + "</b> " + esc(s.name) + "</td><td>" + esc(s.desc) + "</td></tr>"; }).join("");
-    }).join("");
-    return '<div class="card"><h2>Ⅲ. 용어 정의와 평가 항목</h2><p class="muted">응답 전에 아래 정의와 평가 항목을 읽어 주십시오. Part A와 Part B는 같은 항목을 같은 이름과 정의로 사용합니다. 비교 화면에서도 각 항목의 정의를 다시 보여 드립니다.</p>' +
-      '<table class="def">' + C.terms.map(function (t) { return "<tr><th>" + esc(t[0]) + "</th><td>" + esc(t[1]) + "</td></tr>"; }).join("") + "</table>" +
-      "<h3>평가 항목 (평가기준 " + C.criteria.length + "개, 하위기준 " + SUBS.length + "개)</h3>" +
-      '<table class="def">' + rows + "</table>" + nav(true) + "</div>";
   };
 
   VIEWS.partA = function () {
@@ -163,18 +151,20 @@
             ' aria-label="' + esc(s.id) + " " + i + '점"></label></td>';
         }).join("") + "</tr>";
     }).join("");
-    return '<div class="card"><h2>Ⅳ. ' + esc(C.partA.title) + "</h2><p>" + esc(C.partA.question) + '</p><div class="anchors">' +
+    var terms = '<div class="callout terms">' + C.terms.map(function (t) { return "<div><b>" + esc(t[0]) + "</b> " + esc(t[1]) + "</div>"; }).join("") + "</div>";
+    return '<div class="card"><h2>Ⅱ. ' + esc(C.partA.title) + "</h2>" + terms + "<p>" + esc(C.partA.question) + '</p><div class="anchors">' +
       C.partA.anchors.map(function (a) { return "<span>" + esc(a) + "</span>"; }).join("") + "</div>" +
       '<table class="likert"><thead>' + head + "</thead><tbody>" + rows + "</tbody></table>" + nav(true) + "</div>";
   };
 
-  VIEWS.partB = function () {
-    return '<div class="card"><h2>Ⅴ. Part B — 상대적 중요도 비교</h2><p>' + esc(C.partB.intro) + "</p>" +
+  // Part B 안내: 첫 비교 묶음(B1) 위에 함께 보여 줌
+  function partBIntro() {
+    return '<h2>Ⅲ. Part B — 상대적 중요도 비교</h2><p>' + esc(C.partB.intro) + "</p>" +
       '<table class="scale-table"><tr><th>점수</th><th>의미</th></tr>' + C.partB.scale.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>" +
-      '<p class="muted">예) "C1이 C2보다 꽤 더 중요하다"고 보시면 왼쪽(C1 쪽)의 5를, "C2가 C1보다 약간 더 중요하다"고 보시면 오른쪽(C2 쪽)의 3을 고릅니다. 고르면 버튼 아래에 판단이 문장으로 표시되니 방향이 맞는지 확인해 주십시오.</p>' +
-      '<p class="muted">비교는 ' + BLOCKS.length + "개 묶음, 모두 " + NPAIRS + "문항입니다. 묶음마다 일관성 비율(CR)을 계산하며, CR이 " + C.CR_LIMIT + "을 넘으면 가장 어긋나는 비교를 노란색으로 표시해 드립니다. 표시된 비교를 조정하여 기준을 충족해야 다음 묶음으로 넘어갈 수 있습니다.</p>" +
-      nav(true, "비교 시작") + "</div>";
-  };
+      '<p class="muted">예) "C1이 C2보다 꽤 더 중요하다"고 보시면 왼쪽(C1 쪽)의 5를 고릅니다. 고르면 버튼 아래에 판단이 문장으로 표시되니 방향이 맞는지 확인해 주십시오. ' +
+      "비교는 " + BLOCKS.length + "개 묶음, 모두 " + NPAIRS + "문항이며, 묶음마다 CR이 " + C.CR_LIMIT + "을 넘으면 어긋나는 비교를 노란색으로 표시해 드립니다.</p>" +
+      '<hr class="sep">';
+  }
 
   function pairRow(b, k) {
     var p = b.pairs[k], L = b.items[p[0]], R = b.items[p[1]], v = S.B[b.id][k];
@@ -194,7 +184,7 @@
     var idx = BLOCKS.indexOf(b) + 1;
     var lead = b.parent ? "<p>" + esc(b.parent.id + " " + b.parent.name) + "에 속한 하위기준끼리 비교합니다. 이 영역 안에서 먼저 체계화해야 할 항목은 무엇입니까?</p>"
                         : "<p>" + C.criteria.length + "개 평가기준(데이터 영역)끼리 비교합니다. 어느 영역을 먼저 체계화해야 합니까?</p>";
-    return '<div class="card"><h2>B' + idx + ". " + esc(b.title) + " (" + b.pairs.length + "문항)</h2>" + lead +
+    return '<div class="card">' + (idx === 1 ? partBIntro() : "") + "<" + (idx === 1 ? "h3" : "h2") + ">B" + idx + ". " + esc(b.title) + " (" + b.pairs.length + "문항)</" + (idx === 1 ? "h3" : "h2") + ">" + lead +
       b.pairs.map(function (_, k) { return pairRow(b, k); }).join("") +
       '<div class="crbox" id="crbox" aria-live="polite"></div>' + nav(true, idx === BLOCKS.length ? "다음" : "다음 묶음") + "</div>";
   }
@@ -235,7 +225,7 @@
   }
 
   VIEWS.closing = function () {
-    return '<div class="card"><h2>Ⅵ. 마무리</h2><div class="q"><div class="qt">' + esc(C.closing.id) + ". " + esc(C.closing.text) + "</div>" +
+    return '<div class="card"><h2>Ⅳ. 마무리</h2><div class="q"><div class="qt">' + esc(C.closing.id) + ". " + esc(C.closing.text) + "</div>" +
       '<textarea data-f="e1" maxlength="2000">' + esc(S.e1) + "</textarea></div>" +
       '<p class="muted">[응답 제출]을 누르면 응답이 전송됩니다. 제출한 뒤에는 응답을 고칠 수 없습니다.</p>' + nav(true, "응답 제출") + "</div>";
   };
@@ -312,7 +302,7 @@
       var fail = C.screening.filter(function (q) { return S.scr[q.id] === 2; });
       if (fail.length) { sendScreenOut(fail[0].id); go("out"); return false; }
     }
-    if (st === "profile") {
+    if (st === "screen") {
       var m = C.profile.filter(function (q) {
         var v = S.prof[q.id];
         return q.type === "single" ? !v : !(v && v.some(function (x) { return x === 1; }));

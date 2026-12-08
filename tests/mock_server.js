@@ -14,6 +14,7 @@ const gas = loadGas();
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 
 function dump() {
+  fs.mkdirSync(OUT, { recursive: true }); // 실행 중에 폴더가 지워져도 다시 만듦
   for (const [name, sh] of Object.entries(gas.sheets)) fs.writeFileSync(path.join(OUT, name + '.csv'), toCSV(sh));
 }
 
