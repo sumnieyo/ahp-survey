@@ -219,7 +219,8 @@
     top.forEach(function (x) {
       var el = document.getElementById("pw_" + b.id + "_" + x.k), tip = el.querySelector(".tip");
       el.classList.add("flag"); tip.hidden = false;
-      tip.textContent = "다른 비교들과 가장 어긋나는 응답입니다. 다른 응답에 비추어 보면 '" + readSigned(b, x.k, x.suggested) + "' 정도가 자연스럽습니다. 판단을 다시 확인해 주십시오.";
+      // 특정 값을 제시하면 응답을 유도할 수 있어 위치만 알려 줌
+      tip.textContent = "이 비교가 이 묶음의 다른 응답과 가장 어긋납니다. 이 비교를 포함해 응답을 다시 확인해 주십시오.";
     });
     return r;
   }
