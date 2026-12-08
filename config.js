@@ -9,7 +9,7 @@ window.SURVEY_CONFIG = {
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwmGmts0CQWfSegGoZwhb2jWbVx_rBgoPOydxqGk17Zh4NElLc3jtOPI3V15N5s_OB-/exec",
 
   // 설문 버전: 계층이나 문항을 바꾸면 올려 주세요. 시트에 함께 기록됩니다.
-  VERSION: "2026-12-08-v3",
+  VERSION: "2026-12-08-v4",
 
   // CR 기준(이 값을 넘으면 다음 단계로 넘어갈 수 없음)
   CR_LIMIT: 0.1,
@@ -91,9 +91,7 @@ window.SURVEY_CONFIG = {
     { id: "P2", type: "single", text: "B2B 전시회 경력", options: ["3~5년", "6~10년", "11~20년", "21년 이상"] },
     { id: "P3", type: "single", text: "직급", options: ["사원·주임", "대리·과장", "차장·부장", "임원 이상"] },
     { id: "P4", type: "multi", text: "주로 담당한 업무 (모두 선택)", options: ["전시회 기획·총괄", "참가업체 모집·관리", "바이어·참관객 유치·등록", "비즈니스 매칭·상담회", "부스·현장 운영", "홍보·마케팅", "사후관리·성과분석·결과보고", "IT·시스템·데이터 관리"] },
-    { id: "P5", type: "multi", text: "수행해 본 데이터 업무 (모두 선택)", options: ["수집(신청서·등록 받기)", "입력·정리", "시스템·DB 관리", "분석·보고서 작성", "부서·외주업체와의 공유", "차기 회차 활용"] },
-    { id: "P6", type: "multi", text: "데이터를 관리하는 주된 도구 (모두 선택)", options: ["엑셀·구글 시트 등 스프레드시트", "자체 DB·CRM", "외부 등록·매칭 솔루션", "이메일·메신저·공유 폴더", "기타"], otherIndex: 4 },
-    { id: "P7", type: "single", text: "최근 3년간 참여한 B2B 전시회 수", options: ["1~2개", "3~5개", "6~10개", "11개 이상"] }
+    { id: "P5", type: "single", text: "최근 3년간 참여한 B2B 전시회 수", options: ["1~2개", "3~5개", "6~10개", "11개 이상"] }
   ],
 
   /* ---------- Part A: 현재 관리 수준 (7점) ---------- */
