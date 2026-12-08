@@ -34,6 +34,9 @@ h2 { font-size: 19px; margin: 0 0 12px; color: var(--navy); }
 h3 { font-size: 16px; margin: 20px 0 8px; }
 p { margin: 0 0 10px; }
 .muted { color: var(--muted); font-size: 14px; }
+.intro p { line-height: 1.75; margin: 0 0 12px; }
+.callout { background: var(--navy-soft); border: 1px solid #c9d6e4; border-radius: 8px; padding: 14px 16px; line-height: 1.75; margin: 16px 0 12px; }
+.callout b, .intro b { color: var(--navy); }
 .info-list { margin: 0; padding: 0; list-style: none; font-size: 15px; }
 .info-list li { padding: 6px 0; border-top: 1px solid var(--line); }
 .info-list li:first-child { border-top: 0; }
