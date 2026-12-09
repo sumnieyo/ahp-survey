@@ -9,7 +9,7 @@ window.SURVEY_CONFIG = {
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwmGmts0CQWfSegGoZwhb2jWbVx_rBgoPOydxqGk17Zh4NElLc3jtOPI3V15N5s_OB-/exec",
 
   // 설문 버전: 계층이나 문항을 바꾸면 올려 주세요. 시트에 함께 기록됩니다.
-  VERSION: "2026-12-09-v8",
+  VERSION: "2026-12-09-v9",
 
   // CR 기준(이 값을 넘으면 다음 단계로 넘어갈 수 없음)
   CR_LIMIT: 0.1,
@@ -86,7 +86,7 @@ window.SURVEY_CONFIG = {
   profile: [
     { id: "P1", type: "text", text: "성함", hint: "응답 여부 확인과 중복 응답 확인에만 사용하며, 분석 전에 삭제합니다.", placeholder: "예: 홍길동" },
     { id: "P2", type: "single", text: "소속 기관 유형", options: ["전시주최사", "전시장(전시컨벤션센터)의 자체 주최 부서", "전시회를 직접 주최하는 대행사", "그 밖의 기관"] },
-    { id: "P3", type: "single", text: "B2B 전시회 기획·운영·관리 경력", options: ["3년 미만", "3~5년", "6~10년", "11~20년", "21년 이상"] },
+    { id: "P3", type: "single", text: "B2B 전시회 기획·운영·관리 경력", options: ["2년 미만", "2년 이상~3년 미만", "3~5년", "6~10년", "11~20년", "21년 이상"] },
     { id: "P4", type: "single", text: "직급", options: ["사원·주임", "대리·과장", "차장·부장", "임원 이상"] },
     { id: "P5", type: "single", text: "B2B 전시회 데이터(참가업체·바이어·참관객·홍보·성과 등)를 직접 수집·관리·활용한 경험이 있으십니까?", options: ["예", "아니오"] }
   ],
