@@ -127,7 +127,7 @@
       "<p>본 조사는 B2B 전시회 운영 데이터 가운데 <b>어떤 영역을 먼저 체계화해야 하는지</b> 전문가 판단으로 우선순위를 도출하기 위한 것입니다. " +
       "델파이 조사로 확정된 <b>" + C.criteria.length + "개 데이터 영역·" + SUBS.length + "개 세부항목</b>을 두 개씩 놓고 " +
       "<b>「어느 쪽을 먼저 체계화해야 하는가」</b>를 비교해 주시면 됩니다.</p>" +
-      "<p>응답 내용은 연구 목적으로만 활용됩니다. 성명·연락처는 묻지 않으며 결과는 통계로만 발표합니다. 참여는 자유이며 언제든 그만두실 수 있습니다.</p>" +
+      "<p>응답 내용은 연구 목적으로만 활용됩니다. 성함은 응답 여부와 중복 응답 확인에만 사용하고 분석 전에 삭제하며, 결과는 통계로만 발표합니다. 참여는 자유이며 언제든 그만두실 수 있습니다.</p>" +
       '<div class="callout">약 15~20분 · 현재 관리 수준 ' + SUBS.length + "문항, 중요도 비교 " + NPAIRS + "문항. " +
       "비교 묶음마다 <b>응답의 일관성(CR)이 자동으로 확인</b>되며, 기준을 넘으면 다시 볼 문항을 알려 드립니다. " +
       "응답은 이 브라우저에 자동 저장되므로 중간에 닫았다가 이어서 하셔도 됩니다.</div>" +
@@ -139,13 +139,18 @@
   };
 
   VIEWS.screen = function () {
-    return '<div class="card"><h2>Ⅰ. 응답 자격 확인과 응답자 정보</h2>' + C.screening.map(function (q) {
+    return '<div class="card"><h2>' + (C.screening.length ? "Ⅰ. 응답 자격 확인과 응답자 정보" : "Ⅰ. 응답자 정보") + "</h2>" + C.screening.map(function (q) {
       var v = S.scr[q.id];
       return '<div class="q"><div class="qt">' + esc(q.id) + ". " + esc(q.text) + "</div>" + (q.hint ? '<div class="qh">' + esc(q.hint) + "</div>" : "") +
         '<div class="opts">' + radio(q.id, 'data-f="scr" data-id="' + q.id + '"', 1, "예", v === 1) +
         radio(q.id, 'data-f="scr" data-id="' + q.id + '"', 2, "아니오", v === 2) + "</div></div>";
-    }).join("") + '<hr class="sep">' + C.profile.map(function (q) {
+    }).join("") + (C.screening.length ? '<hr class="sep">' : "") + C.profile.map(function (q) {
       var v = S.prof[q.id];
+      if (q.type === "text") {
+        return '<div class="q" id="q_' + q.id + '"><div class="qt">' + esc(q.id) + ". " + esc(q.text) + "</div>" +
+          (q.hint ? '<div class="qh">' + esc(q.hint) + "</div>" : "") +
+          '<input type="text" data-f="proft" data-id="' + q.id + '" maxlength="30" autocomplete="name" placeholder="' + esc(q.placeholder || "") + '" value="' + esc(v || "") + '"></div>';
+      }
       var body = q.options.map(function (o, i) {
         if (q.type === "single") return radio(q.id, 'data-f="prof" data-id="' + q.id + '"', i + 1, o, v === i + 1);
         var on = v && v[i] === 1;
@@ -302,6 +307,7 @@
   app.addEventListener("input", function (e) {
     var f = e.target.getAttribute("data-f");
     if (f === "p6other") { S.p6other = e.target.value; save(); }
+    if (f === "proft") { S.prof[e.target.getAttribute("data-id")] = e.target.value; save(); }
     if (f === "e1") { S.e1 = e.target.value; save(); }
   });
 
@@ -321,6 +327,7 @@
     if (st === "screen") {
       var m = C.profile.filter(function (q) {
         var v = S.prof[q.id];
+        if (q.type === "text") return !(typeof v === "string" && v.trim());
         return q.type === "single" ? !v : !(v && v.some(function (x) { return x === 1; }));
       });
       if (m.length) {
@@ -363,7 +370,8 @@
     add("duration_min", round((Date.now() - S.startedAt) / 60000, 1), "시작부터 제출까지 걸린 시간(분)");
     C.screening.forEach(function (q) { add(q.id, S.scr[q.id], q.text + " (1=예, 2=아니오)"); });
     C.profile.forEach(function (q) {
-      if (q.type === "single") add(q.id, S.prof[q.id], q.text + " (" + q.options.map(function (o, i) { return (i + 1) + "=" + o; }).join(", ") + ")");
+      if (q.type === "text") add(q.id, String(S.prof[q.id] || "").trim(), q.text + " (직접 입력)");
+      else if (q.type === "single") add(q.id, S.prof[q.id], q.text + " (" + q.options.map(function (o, i) { return (i + 1) + "=" + o; }).join(", ") + ")");
       else q.options.forEach(function (o, i) { add(q.id + "_" + (i + 1), (S.prof[q.id] || [])[i] || 0, q.text.replace(/ \(모두 선택\)/, "") + ": " + o + " (1=선택, 0=미선택)"); });
       if (q.otherIndex !== undefined) add(q.id + "_other", S.p6other || "", q.text.replace(/ \(모두 선택\)/, "") + ": 기타 내용");
     });
