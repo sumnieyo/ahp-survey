@@ -90,7 +90,7 @@
 
   document.getElementById("hKicker").textContent = C.subtitle;
   document.getElementById("hTitle").textContent = C.title;
-  document.getElementById("hMeta").textContent = "회신 기한 " + C.deadline + " · 문의 " + C.researcher.name + " (" + C.researcher.email + ")";
+  document.getElementById("hMeta").textContent = "회신 기한 " + C.deadline + " · 문의 " + C.researcher.name + " (" + C.researcher.email + ", " + C.researcher.phone + ")";
 
   function progress() {
     var i = STEPS.indexOf(S.step), done = S.step === "done";
