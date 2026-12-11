@@ -110,6 +110,28 @@ button[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
 .alert.ok { background: var(--ok-bg); color: var(--ok); }
 .testmode { background: #fff7e0; border-bottom: 1px solid #f0d58a; font-size: 13px; text-align: center; padding: 6px; }
 
+/* 평가 계층구조 그림 */
+.hier { margin: 16px 0; border: 1px solid var(--line); border-radius: 8px; padding: 14px 12px 12px; font-size: 13px; line-height: 1.45; }
+.hier figcaption { font-weight: 700; color: var(--navy); margin-bottom: 10px; font-size: 14px; }
+.hier .lv { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.hier-goal { position: relative; text-align: center; background: var(--navy); color: #fff; border-radius: 6px; padding: 8px 10px; font-weight: 700; margin: 0 auto 24px; max-width: 520px; }
+.hier-goal .lv { color: #c9d6e4; }
+.hier-goal::after { content: ""; position: absolute; left: 50%; bottom: -24px; height: 24px; border-left: 2px solid var(--navy); }
+.hier-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; position: relative; padding-top: 12px; border-top: 2px solid var(--navy); }
+.hier-col { position: relative; }
+.hier-col::before { content: ""; position: absolute; left: 50%; top: -12px; height: 12px; border-left: 2px solid var(--navy); }
+.hier-c { background: var(--navy-soft); border: 1px solid #c9d6e4; border-radius: 6px; padding: 6px 8px; text-align: center; font-weight: 700; color: var(--navy); min-height: 58px; }
+.hier b { display: block; }
+.hier-c b { font-size: 12px; }
+.hier ul { list-style: none; margin: 6px 0 0; padding: 0 0 0 10px; border-left: 2px solid #c9d6e4; }
+.hier li { border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; margin-top: 6px; background: #fff; }
+.hier li b { font-size: 11px; color: var(--muted); font-weight: 600; }
+@media (max-width: 560px) {
+  .hier-cols { grid-template-columns: repeat(2, 1fr); border-top: 0; padding-top: 0; row-gap: 14px; }
+  .hier-col::before, .hier-goal::after { display: none; }
+  .hier-goal { margin-bottom: 12px; }
+}
+
 @media (max-width: 560px) {
   header.top h1 { font-size: 17px; }
   .card { padding: 16px 12px; }

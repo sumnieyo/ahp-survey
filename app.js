@@ -177,9 +177,19 @@
       '<table class="likert"><thead>' + head + "</thead><tbody>" + rows + "</tbody></table>" + nav(true) + "</div>";
   };
 
+  // 평가 계층구조 그림: config의 criteria로 그리므로 계층을 고치면 그림도 같이 바뀜
+  function hierarchy() {
+    return '<figure class="hier" aria-label="평가 계층구조"><figcaption>평가 계층구조</figcaption>' +
+      '<div class="hier-goal"><span class="lv">목표</span>' + esc(C.goal) + "</div>" +
+      '<div class="hier-cols">' + C.criteria.map(function (c) {
+        return '<div class="hier-col"><div class="hier-c"><b>' + esc(c.id) + "</b>" + esc(c.name) + "</div><ul>" +
+          c.subs.map(function (s) { return "<li><b>" + esc(s.id) + "</b>" + esc(s.name) + "</li>"; }).join("") + "</ul></div>";
+      }).join("") + "</div></figure>";
+  }
+
   // Part B 안내: 첫 비교 묶음(B1) 위에 함께 보여 줌
   function partBIntro() {
-    return '<h2>Ⅲ. Part B — 상대적 중요도 비교</h2><p>' + esc(C.partB.intro) + "</p>" +
+    return '<h2>Ⅲ. Part B — 상대적 중요도 비교</h2><p>' + esc(C.partB.intro) + "</p>" + hierarchy() +
       '<table class="scale-table"><tr><th>점수</th><th>의미</th></tr>' + C.partB.scale.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>" +
       '<p class="muted">예) "C1이 C2보다 꽤 더 중요하다"고 보시면 왼쪽(C1 쪽)의 5를 고릅니다. 고르면 버튼 아래에 판단이 문장으로 표시되니 방향이 맞는지 확인해 주십시오. ' +
       "비교는 " + BLOCKS.length + "개 묶음, 모두 " + NPAIRS + "문항이며, 묶음마다 CR이 " + C.CR_LIMIT + "을 넘으면 어긋나는 비교를 노란색으로 표시해 드립니다.</p>" +

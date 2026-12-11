@@ -18,6 +18,9 @@ window.SURVEY_CONFIG = {
   subtitle: "AHP 본조사",
   deadline: "2026년 12월 15일(화)",
 
+  // 계층구조 그림의 맨 위(목표)
+  goal: "B2B 전시회 운영 데이터 체계화의 우선순위 도출",
+
   researcher: {
     name: "이수민",
     affiliation: "한림대학교 일반대학원 국제학과 MICE기획경영전공 석사과정",
